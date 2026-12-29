@@ -2,16 +2,19 @@
 
 A redesign concept by [Finrez](https://finrez.xyz) for the [Hyperdash](https://hyperdash.com) trading terminal. It is not the live product and isn't affiliated with Hyperdash. The marketing site that goes with it is `Finrez/hyperdash-site`.
 
-**The idea:** black, white and hairlines, from Command Center's design system. Red means one thing, a price where leverage breaks. On the live terminal red is the logo, the main button, every short, every loss and every sell order, so it can't warn you about anything.
+**The idea:** a working trading terminal first, in Command Center's style: black, white and hairlines, with red saved for liquidation. On the live terminal red is the main button, every short, every loss and every sell order, so it can't warn you about anything.
 
 ## What's here
 
-- **Today** answers "does anything need me?" Every position is a flare on the ring. It burns red once the price is within 5% of liquidation, and the card beside it offers the fix: the exact margin to add, halve it, or close it.
-- **Trade** opens on the liquidation field. Each hairline is a price. It rises where leverage has piled up. Candles, a live order book and a ticket with all 15 of Hyperdash's order types are alongside. The ticket shows where you'd be liquidated while you choose your leverage, and reads the order back before placing it.
+- **Trade** opens first and fits one screen: market list, chart, order book, live trades, order ticket, positions, open orders and history.
+  - Candles from 15 minutes to a day, with zoom, drag, crosshair, volume and moving averages. **Levels** draws where leverage would be liquidated as bars along the price scale, and the **liquidation map** shows the same thing over time. Your entries, orders, stops and liquidation prices sit on the chart.
+  - The ticket has all 15 of Hyperdash's order types, take profit and stop loss, and shows your liquidation price while you set leverage. Click any price in the book to use it.
+  - `L` and `S` start an order. ⌘K finds a market. Preferences can turn the letter shortcuts off, skip the check before placing, or bring back green and red.
+- **The alert bar** appears on every screen when the price is within 5% of a liquidation, with the fix in it: the exact margin to add, halve, or close.
+- **Portfolio** has account value, margin in use, long against short, and every position with its distance to liquidation.
 - **Cohorts** puts every wallet group on one line, leaning toward the side it has more money on.
-- **Traders** won't start copying until you've set a spending cap and a stopping point.
-- **Preferences** has "Green and red" for people who want the usual colors, and a switch to skip the check before placing.
-- ⌘K finds a market. Phones get a tab bar and the ticket as a sheet.
+- **Copy** won't start copying until you've set a spending cap and a stopping point.
+- Phones get a tab bar and the ticket as a sheet.
 
 ## What's real and what isn't
 

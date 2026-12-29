@@ -1,42 +1,32 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CandlestickChart, CircleDot, Plus, Search, Settings2, UsersRound, Scale } from 'lucide-react';
-import { MARKETS, pct } from './engine.js';
-import { get, go, margin, pnl, prefer, reset, risky, set, useStore, type View } from './store';
-import { Delta, Logo, Px, usd } from './ui';
-import { Today } from './views/today';
+import { CandlestickChart, Plus, Search, Settings2, UsersRound, Scale, Wallet } from 'lucide-react';
+import { MARKETS } from './engine.js';
+import { get, go, prefer, reset, risky, set, useStore, type View } from './store';
+import { Logo, Px, usd } from './ui';
+import { Alert, Portfolio, useAccount } from './views/portfolio';
 import { Trade } from './views/trade';
 import { Cohorts } from './views/cohorts';
 import { Traders } from './views/traders';
 
-const PLACES: [View, string, typeof Scale][] = [['today', 'Today', CircleDot], ['trade', 'Trade', CandlestickChart], ['cohorts', 'Cohorts', Scale], ['traders', 'Traders', UsersRound]];
-const WATCH = ['SP500', 'BTC', 'GOLD', 'NVDA', 'EUR', 'HYPE', 'SILVER', 'ETH'];
+const PLACES: [View, string, typeof Scale][] = [['trade', 'Trade', CandlestickChart], ['portfolio', 'Portfolio', Wallet], ['cohorts', 'Cohorts', Scale], ['traders', 'Copy', UsersRound]];
 const useRisk = () => { const pos = useStore((s) => s.pos); useStore((s) => s.px); return pos.filter(risky).length; };
 
-const Change = ({ m }: { m: string }) => { const c = useStore((s) => s.ctx[m]), p = useStore((s) => s.px[m]); if (!c?.prev) return null; const d = (p / c.prev - 1) * 100; return <Delta n={d}>{pct(d)}</Delta>; };
-
-function Side() {
-  const view = useStore((s) => s.view), mkt = useStore((s) => s.mkt), hot = useRisk();
-  return <aside className="side" aria-label="Sidebar">
-    <a className="logo" href="#today" onClick={(e) => { e.preventDefault(); go({ view: 'today' }); }}><Logo /></a>
+function Bar() {
+  const view = useStore((s) => s.view), hot = useRisk(), a = useAccount();
+  return <header className="bar"><a className="logo" href="#trade" onClick={(e) => { e.preventDefault(); go({ view: 'trade' }); }}><Logo /></a>
+    <nav className="nav" aria-label="Main">{PLACES.map(([v, t]) => <button key={v} aria-current={v === view ? 'page' : undefined} onClick={() => go({ view: v })}>{t}{v === 'portfolio' && hot > 0 && <b className="badge">{hot}<span className="sr"> near liquidation</span></b>}</button>)}</nav>
     <button className="seek" onClick={() => set({ seek: true })}><Search size={14} aria-hidden /><span>Find a market</span><kbd>⌘K</kbd></button>
-    <nav className="nav" aria-label="Main">{PLACES.map(([v, t, I]) => <button key={v} aria-current={v === view ? 'page' : undefined} onClick={() => go({ view: v })}><I size={16} aria-hidden /><span>{t}</span>{v === 'today' && hot > 0 && <b className="badge">{hot}<span className="sr"> near liquidation</span></b>}</button>)}</nav>
-    <section className="watch"><h2>Watching</h2><ul>{WATCH.map((m) => <li key={m}><button aria-current={view === 'trade' && m === mkt ? 'true' : undefined} onClick={() => go({ view: 'trade', mkt: m })}><b>{m}</b><Px m={m} /><Change m={m} /></button></li>)}</ul></section>
-    <Account />
-  </aside>;
+    <dl className="acct"><div><dt>Free</dt><dd>{usd(a.cash)}</dd></div><div><dt>Value</dt><dd>{usd(a.total)}</dd></div></dl><Prefs /></header>;
 }
-function Account() {
-  const pos = useStore((s) => s.pos), orders = useStore((s) => s.orders), cash = useStore((s) => s.cash), feed = useStore((s) => s.feed); useStore((s) => s.px);
-  const used = pos.reduce((a, p) => a + margin(p), 0) + orders.reduce((a, o) => a + o.size / o.lev, 0), total = cash + used + pos.reduce((a, p) => a + pnl(p), 0);
-  return <div className="status"><p><b className="n">{usd(total)}</b><Prefs /></p><div className="meter"><span>Paper account</span><span className="n">{Math.round(used / total * 100)}% in use</span><i><b style={{ width: `${Math.min(100, used / total * 100)}%` }} /></i></div>
-    <p className="feed" data-on={feed === 'live'}><i aria-hidden />{feed === 'live' ? 'Live from Hyperliquid' : feed === 'connecting' ? 'Connecting' : 'Offline, using sample prices'}</p></div>;
-}
+const Foot = () => { const feed = useStore((s) => s.feed); return <footer className="foot"><p className="feed" data-on={feed === 'live'}><i aria-hidden />{feed === 'live' ? 'Live from Hyperliquid' : feed === 'connecting' ? 'Connecting' : 'Offline, using sample prices'}</p><p>Paper account</p><p className="keys"><kbd>L</kbd> Long <kbd>S</kbd> Short <kbd>⌘K</kbd> Markets</p></footer>; };
 function Prefs() {
-  const [open, setOpen] = useState(false), box = useRef<HTMLDivElement>(null), classic = useStore((s) => s.classic), review = useStore((s) => s.review);
+  const [open, setOpen] = useState(false), box = useRef<HTMLDivElement>(null), classic = useStore((s) => s.classic), review = useStore((s) => s.review), keys = useStore((s) => s.keys);
   useEffect(() => { if (!open) return; const shut = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === 'Escape' : !box.current!.contains(e.target as Node)) { setOpen(false); if (e instanceof KeyboardEvent) box.current!.querySelector('button')!.focus(); } }; addEventListener('pointerdown', shut); addEventListener('keydown', shut); return () => { removeEventListener('pointerdown', shut); removeEventListener('keydown', shut); }; }, [open]);
   return <div className="prefs" ref={box}><button className="icon-b" aria-label="Preferences" aria-expanded={open} onClick={() => setOpen(!open)}><Settings2 size={15} /></button>
     {open && <div className="sheet" role="group" aria-label="Preferences">
       <label><span><b>Green and red</b><small>Color gains and losses the usual way</small></span><input type="checkbox" checked={classic} onChange={(e) => prefer({ classic: e.target.checked })} /></label>
       <label><span><b>Check before placing</b><small>Read an order back to you first</small></span><input type="checkbox" checked={review} onChange={(e) => prefer({ review: e.target.checked })} /></label>
+      <label><span><b>Keyboard shortcuts</b><small>L and S start an order</small></span><input type="checkbox" checked={keys} onChange={(e) => prefer({ keys: e.target.checked })} /></label>
       <button className="btn line" onClick={() => { reset(); setOpen(false); }}>Reset the paper account</button></div>}</div>;
 }
 function Seek() {
@@ -55,12 +45,12 @@ export function App() {
   const view = useStore((s) => s.view), classic = useStore((s) => s.classic), note = useStore((s) => s.note), seek = useStore((s) => s.seek), hot = useRisk();
   useEffect(() => { document.documentElement.dataset.classic = String(classic); }, [classic]);
   useEffect(() => { document.title = `${PLACES.find(([v]) => v === view)![1]} | Hyperdash redesign concept by Finrez`; }, [view]);
-  useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); set({ seek: !get().seek }); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
-  const View = { today: Today, trade: Trade, cohorts: Cohorts, traders: Traders }[view];
+  useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); set({ seek: !get().seek }); } else if (get().keys && !e.metaKey && !e.ctrlKey && !e.altKey && /^[ls]$/i.test(e.key) && !(e.target as HTMLElement).closest('input,select,textarea,dialog')) { e.preventDefault(); go({ view: 'trade', ticket: true, draft: { long: e.key.toLowerCase() === 'l' } }); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
+  const View = { trade: Trade, portfolio: Portfolio, cohorts: Cohorts, traders: Traders }[view];
   return <><a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')!.focus(); }}>Skip to content</a>
     <aside className="strip" aria-label="About this page">Redesign concept by <a href="https://finrez.xyz">Finrez</a>, with a paper account. The real terminal is at <a href="https://hyperdash.com">hyperdash.com</a>.</aside>
     <header className="phone-top"><Logo /><span><button className="icon-b" aria-label="Find a market" onClick={() => set({ seek: true })}><Search size={19} /></button><Prefs /></span></header>
-    <div className="app"><Side /><main id="main" tabIndex={-1} key={view}><View /></main></div>
-    <nav className="tabbar" aria-label="Quick links">{PLACES.map(([v, t, I]) => <button key={v} aria-current={v === view ? 'page' : undefined} onClick={() => go({ view: v })}><I size={20} aria-hidden /><span>{t}</span>{v === 'today' && hot > 0 && <b className="badge">{hot}</b>}</button>)}<button className="btn solid" onClick={() => go({ view: 'trade', ticket: true })}><Plus size={16} aria-hidden />Order</button></nav>
+    <Bar /><Alert /><main id="main" tabIndex={-1} key={view} data-view={view}><View /></main><Foot />
+    <nav className="tabbar" aria-label="Quick links">{PLACES.map(([v, t, I]) => <button key={v} aria-current={v === view ? 'page' : undefined} onClick={() => go({ view: v })}><I size={20} aria-hidden /><span>{t}</span>{v === 'portfolio' && hot > 0 && <b className="badge">{hot}</b>}</button>)}<button className="btn solid" onClick={() => go({ view: 'trade', ticket: true })}><Plus size={16} aria-hidden />Order</button></nav>
     <div className="note" role="status">{note && <span>{note}</span>}</div>{seek && <Seek />}</>;
 }
