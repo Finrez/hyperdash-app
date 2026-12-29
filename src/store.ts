@@ -11,12 +11,12 @@ type State = {
   pos: Pos[]; orders: Order[]; log: { id: number; at: number; text: string }[]; cash: number; copy: Record<string, { cap: number; stop: number }>;
   tape: Trade[]; pick: { px: number; n: number } | null; keys: boolean; classic: boolean; review: boolean; note: string; ticket: boolean; seek: boolean; draft: { long: boolean } | null;
 };
-const KEY = 'hyperdash-concept-2';
+const KEY = 'hyperdash-concept-3';
 let saved: Partial<State> = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { /* private window */ }
 
 let state: State = {
   view: 'trade', mkt: 'SP500', feed: 'connecting', px: Object.fromEntries(MARKETS.map((m) => [m.id, m.px])), ctx: {}, book: null,
-  pos: [], orders: [], log: [], cash: 25000, copy: {}, tape: [], pick: null, keys: true, classic: false, review: true, note: '', ticket: false, seek: false, draft: null, ...saved,
+  pos: [], orders: [], log: [], cash: 25000, copy: {}, tape: [], pick: null, keys: true, classic: true, review: true, note: '', ticket: false, seek: false, draft: null, ...saved,
 };
 const subs = new Set<() => void>();
 export const get = () => state;

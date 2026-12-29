@@ -24,7 +24,7 @@ function Prefs() {
   useEffect(() => { if (!open) return; const shut = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === 'Escape' : !box.current!.contains(e.target as Node)) { setOpen(false); if (e instanceof KeyboardEvent) box.current!.querySelector('button')!.focus(); } }; addEventListener('pointerdown', shut); addEventListener('keydown', shut); return () => { removeEventListener('pointerdown', shut); removeEventListener('keydown', shut); }; }, [open]);
   return <div className="prefs" ref={box}><button className="icon-b" aria-label="Preferences" aria-expanded={open} onClick={() => setOpen(!open)}><Settings2 size={15} /></button>
     {open && <div className="sheet" role="group" aria-label="Preferences">
-      <label><span><b>Green and red</b><small>Color gains and losses the usual way</small></span><input type="checkbox" checked={classic} onChange={(e) => prefer({ classic: e.target.checked })} /></label>
+      <label><span><b>Green and red</b><small>Turn off for black and white</small></span><input type="checkbox" checked={classic} onChange={(e) => prefer({ classic: e.target.checked })} /></label>
       <label><span><b>Check before placing</b><small>Read an order back to you first</small></span><input type="checkbox" checked={review} onChange={(e) => prefer({ review: e.target.checked })} /></label>
       <label><span><b>Keyboard shortcuts</b><small>L and S start an order</small></span><input type="checkbox" checked={keys} onChange={(e) => prefer({ keys: e.target.checked })} /></label>
       <button className="btn line" onClick={() => { reset(); setOpen(false); }}>Reset the paper account</button></div>}</div>;

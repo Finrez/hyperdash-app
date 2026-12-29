@@ -2,14 +2,14 @@
 
 A redesign concept by [Finrez](https://finrez.xyz) for the [Hyperdash](https://hyperdash.com) trading terminal. It is not the live product and isn't affiliated with Hyperdash. The marketing site that goes with it is `Finrez/hyperdash-site`.
 
-**The idea:** a working trading terminal first, in Command Center's style: black, white and hairlines, with red saved for liquidation. On the live terminal red is the main button, every short, every loss and every sell order, so it can't warn you about anything.
+**The idea:** a working trading terminal first, in Command Center's style: black, white and hairlines. Green and red show direction, as traders expect. Amber is only for liquidation. On the live terminal the main button is red-orange, close to the red of every short, loss and sell order, and nothing is left for a warning.
 
 ## What's here
 
 - **Trade** opens first and fits one screen: market list, chart, order book, live trades, order ticket, positions, open orders and history.
   - Candles from 15 minutes to a day, with zoom, drag, crosshair, volume and moving averages. **Levels** draws where leverage would be liquidated as bars along the price scale, and the **liquidation map** shows the same thing over time. Your entries, orders, stops and liquidation prices sit on the chart.
   - The ticket has all 15 of Hyperdash's order types, take profit and stop loss, and shows your liquidation price while you set leverage. Click any price in the book to use it.
-  - `L` and `S` start an order. ⌘K finds a market. Preferences can turn the letter shortcuts off, skip the check before placing, or bring back green and red.
+  - `L` and `S` start an order. ⌘K finds a market. Preferences can turn the letter shortcuts off, skip the check before placing, or turn off green and red for a black and white view.
 - **The alert bar** appears on every screen when the price is within 5% of a liquidation, with the fix in it: the exact margin to add, halve, or close.
 - **Portfolio** has account value, margin in use, long against short, and every position with its distance to liquidation.
 - **Cohorts** puts every wallet group on one line, leaning toward the side it has more money on.
