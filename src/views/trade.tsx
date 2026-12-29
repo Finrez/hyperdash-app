@@ -19,7 +19,7 @@ function Chart({ m }: { m: string }) {
   const zoom = (k: number) => { const max = data?.rows.length ?? 320; win.current.n = Math.max(24, Math.min(max, Math.round(win.current.n * k))); win.current.back = Math.min(win.current.back, max - win.current.n); };
   useEffect(() => { const el = plot.current!, w = (e: WheelEvent) => { if (mode !== 'candles') return; e.preventDefault(); zoom(e.deltaY > 0 ? 1.08 : .92); }; el.addEventListener('wheel', w, { passive: false }); return () => el.removeEventListener('wheel', w); }, [mode, data]);
   const draw = (c: CanvasRenderingContext2D, w: number, h: number, t: number) => {
-    c.clearRect(0, 0, w, h); if (!data || !field) return; t0.current ||= t; const e = t === 4 ? 1 : Math.min(1, (t - t0.current) / .7), ease = 1 - (1 - e) ** 3, axis = 66, W = w - axis, mono = css('--mono') || 'monospace', num2 = (p: number) => num(p, mk.dp);
+    c.clearRect(0, 0, w, h); if (!data || !field) return; t0.current ||= t; const e = t === 4 || mode === 'candles' ? 1 : Math.min(1, (t - t0.current) / .7), ease = 1 - (1 - e) ** 3, axis = 66, W = w - axis, mono = css('--mono') || 'monospace', num2 = (p: number) => num(p, mk.dp);
     const live = { ...data.rows.at(-1)!, c: px }; live.h = Math.max(live.h, px); live.l = Math.min(live.l, px); wide.current = W;
     const all = [...data.rows.slice(0, -1), live], n = Math.min(win.current.n, all.length), end = all.length - Math.max(0, Math.min(win.current.back, all.length - n)), from = end - n, rows = all.slice(from, end), gap = win.current.back ? 0 : Math.max(3, Math.round(n * .05)), bw = W / (rows.length + gap);
     let Y: (p: number) => number, P: (y: number) => number, lo: number, hi: number;
