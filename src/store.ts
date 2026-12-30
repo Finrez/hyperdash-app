@@ -5,25 +5,25 @@ import { Feed, MARKETS, contexts, liquidation, market } from './engine.js';
 export type Pos = { id: number; m: string; long: boolean; size: number; entry: number; lev: number; add: number; tp?: number; sl?: number };
 export type Order = { id: number; m: string; long: boolean; size: number; lev: number; kind: string; px?: number; from: number; mins: number; done: number; fill: number; add: number; tp?: number; sl?: number };
 export type Blot = 'positions' | 'orders' | 'history';
-export type View = 'trade' | 'portfolio' | 'cohorts' | 'traders';
+export type View = 'trade' | 'portfolio' | 'cohorts' | 'traders' | 'profile' | 'settings';
 export type Ctx = { px: number; prev: number; vol: number; oi: number; fund: number };
 type State = {
   view: View; mkt: string; feed: 'connecting' | 'live' | 'sample'; px: Record<string, number>; ctx: Record<string, Ctx>; book: { bids: number[][]; asks: number[][] } | null;
   pos: Pos[]; orders: Order[]; log: { id: number; at: number; text: string }[]; cash: number; copy: Record<string, { cap: number; stop: number }>;
-  tape: Trade[]; pick: { px: number; n: number } | null; keys: boolean; classic: boolean; review: boolean; note: string; ticket: boolean; seek: boolean; menu: boolean; blot: Blot; draft: { long: boolean } | null;
+  tape: Trade[]; pick: { px: number; n: number } | null; keys: boolean; classic: boolean; review: boolean; note: string; ticket: boolean; seek: boolean; menu: boolean; blot: Blot; name: string; warn: number; lev: number; size: number; draft: { long: boolean } | null;
 };
 const KEY = 'hyperdash-concept-3';
 let saved: Partial<State> = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { /* private window */ }
 
 let state: State = {
   view: 'trade', mkt: 'SP500', feed: 'connecting', px: Object.fromEntries(MARKETS.map((m) => [m.id, m.px])), ctx: {}, book: null,
-  pos: [], orders: [], log: [], cash: 25000, copy: {}, tape: [], pick: null, keys: true, classic: true, review: true, note: '', ticket: false, seek: false, menu: false, blot: 'positions', draft: null, ...saved,
+  pos: [], orders: [], log: [], cash: 25000, copy: {}, tape: [], pick: null, keys: true, classic: true, review: true, note: '', ticket: false, seek: false, menu: false, blot: 'positions', name: '', warn: 5, lev: 5, size: 5000, draft: null, ...saved,
 };
 const subs = new Set<() => void>();
 export const get = () => state;
 export const set = (p: Partial<State>) => { state = { ...state, ...p }; subs.forEach((f) => f()); };
 export const useStore = <T,>(pick: (s: State) => T): T => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => pick(state));
-const keep = () => { const { pos, orders, log, cash, copy, classic, review, keys } = state; try { localStorage.setItem(KEY, JSON.stringify({ pos, orders, log, cash, copy, classic, review, keys })); } catch { /* nothing to do */ } };
+const keep = () => { const { pos, orders, log, cash, copy, classic, review, keys, name, warn, lev, size } = state; try { localStorage.setItem(KEY, JSON.stringify({ pos, orders, log, cash, copy, classic, review, keys, name, warn, lev, size })); } catch { /* nothing to do */ } };
 
 let last = Date.now(); const id = () => (last = Math.max(last + 1, Date.now()));
 let hush: ReturnType<typeof setTimeout>;
@@ -36,8 +36,8 @@ export const liqOf = (p: Pos) => Math.max(0, liquidation(p.entry, p.size / margi
 export const pnl = (p: Pos, px = state.px[p.m]) => (px / p.entry - 1) * p.size * (p.long ? 1 : -1);
 /** How far the price has to move, as a share of where it is now, before the position is liquidated. */
 export const room = (p: Pos, px = state.px[p.m]) => (p.long ? px - liqOf(p) : liqOf(p) - px) / px;
-export const NEAR = 0.05;
-export const risky = (p: Pos) => room(p) < NEAR;
+export const near = () => state.warn / 100;
+export const risky = (p: Pos) => room(p) < near();
 
 /** A paper account to look around with. Entries are set from today's prices so the account makes sense whenever it's opened. */
 function seed() {
@@ -82,7 +82,7 @@ export const closeAll = () => { state.pos.slice().forEach((p) => close(p)); say(
 export const cancelAll = () => { state.orders.slice().forEach(cancel); say('Every order is stopped'); };
 export function cancel(o: Order) { const back = o.size / o.lev * (1 - o.done); set({ cash: state.cash + back, orders: state.orders.filter((q) => q.id !== o.id), pos: o.done > 0 ? open(state.pos, { ...o, size: o.size * o.done }, o.fill || state.px[o.m]) : state.pos, log: write(`Stopped the ${o.m} ${o.kind} at ${Math.round(o.done * 100)}%`) }); keep(); say(`${o.m} ${o.kind} stopped`); }
 export function toggleCopy(name: string, rule?: { cap: number; stop: number }) { const copy = { ...state.copy }; if (rule) copy[name] = rule; else delete copy[name]; set({ copy, log: write(rule ? `Following ${name} with up to $${rule.cap.toLocaleString('en-US')}` : `Stopped following ${name}`) }); keep(); say(rule ? `Following ${name}` : `Stopped following ${name}`); }
-export const prefer = (p: Partial<Pick<State, 'classic' | 'review' | 'keys'>>) => { set(p); keep(); };
+export const prefer = (p: Partial<Pick<State, 'classic' | 'review' | 'keys' | 'name' | 'warn' | 'lev' | 'size'>>) => { set(p); keep(); };
 
 /** Moves working orders along, and closes anything the market has liquidated. */
 function step() {
@@ -105,7 +105,7 @@ export function go(p: { view?: View; mkt?: string; draft?: { long: boolean } | n
   if (p.view) document.getElementById('main')?.scrollTo(0, 0), scrollTo(0, 0);
 }
 export function boot() {
-  const [v, m] = location.hash.slice(1).split('/'); if (['trade', 'portfolio', 'cohorts', 'traders'].includes(v)) state.view = v as View; if (m && market(m)) state.mkt = m;
+  const [v, m] = location.hash.slice(1).split('/'); if (['trade', 'portfolio', 'cohorts', 'traders', 'profile', 'settings'].includes(v)) state.view = v as View; if (m && market(m)) state.mkt = m;
   let ready = !!saved.pos;
   const first = () => { if (!ready) { ready = true; seed(); } };
   feed = new Feed({ onPx: (up) => { set({ px: { ...state.px, ...up } }); }, onBook: (book) => set({ book }), onTrades: (t) => set({ tape: [...t.slice().reverse(), ...state.tape].slice(0, 40) }), onState: (s) => { set({ feed: s }); if (s === 'live') setTimeout(first, 400); } }).start(); feed.watch(state.mkt);

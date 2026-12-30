@@ -76,7 +76,7 @@ function Book({ m }: { m: string }) {
 function Ticket({ m }: { m: string }) {
   const mk = market(m)!, px = useStore((s) => s.px[m]), cash = useStore((s) => s.cash), review = useStore((s) => s.review), open = useStore((s) => s.ticket), draft = useStore((s) => s.draft), pick = useStore((s) => s.pick);
   const [guard, setGuard] = useState(false), [tp, setTp] = useState(''), [sl, setSl] = useState(''), sizeBox = useRef<HTMLInputElement>(null);
-  const [long, setLong] = useState(true), [kind, setKind] = useState('Market'), [size, setSize] = useState('5000'), [lev, setLev] = useState(Math.min(5, mk.lev)), [at, setAt] = useState(''), [mins, setMins] = useState('30'), [check, setCheck] = useState(false), box = useRef<HTMLElement>(null);
+  const [long, setLong] = useState(true), [kind, setKind] = useState('Market'), [size, setSize] = useState(String(get().size)), [lev, setLev] = useState(Math.min(get().lev, mk.lev)), [at, setAt] = useState(''), [mins, setMins] = useState('30'), [check, setCheck] = useState(false), box = useRef<HTMLElement>(null);
   useEffect(() => { setLev((l) => Math.min(l, mk.lev)); setAt(''); setTp(''); setSl(''); setGuard(false); setCheck(false); }, [mk]);
   useEffect(() => { setCheck(false); }, [long, kind, size, lev, at, mins, tp, sl]);
   useEffect(() => { if (draft) { setLong(draft.long); sizeBox.current?.focus(); sizeBox.current?.select(); set({ draft: null }); } }, [draft]);

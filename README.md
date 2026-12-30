@@ -10,12 +10,13 @@ A redesign concept by [Finrez](https://finrez.xyz) for the [Hyperdash](https://h
   - Candles from 15 minutes to a day, with zoom, drag, crosshair, volume and moving averages. **Levels** draws where leverage would be liquidated as bars along the price scale, and the **liquidation map** shows the same thing over time. Your entries, orders, stops and liquidation prices sit on the chart.
   - The ticket has all 15 of Hyperdash's order types, take profit and stop loss, and shows your liquidation price while you set leverage. Click any price in the book to use it.
   - `L` and `S` start an order. ⌘K finds a market. Preferences can turn the letter shortcuts off, skip the check before placing, or turn off green and red for a black and white view.
-- **The alert bar** appears on every screen when the price is within 5% of a liquidation, with the fix in it: the exact margin to add, halve, or close.
+- **The alert bar** appears on every screen when the price is within 5% of a liquidation, or the distance you choose, with the fix in it: the exact margin to add, halve, or close.
 - **Portfolio** has account value, margin in use, long against short, and every position with its distance to liquidation.
 - **Cohorts** puts every wallet group on one line, leaning toward the side it has more money on.
 - **Follow** won't start copying someone until you've set a spending cap and a stopping point.
 - **Finding a market:** press its name on the chart, or ⌘K. The list can be searched or filtered by kind, with price, volume and the day's move. Wide windows also keep it on screen at the left.
-- **The phone menu** has your account, every screen with positions, open orders and history one tap away, settings, and help.
+- **The phone menu** has your account, every screen with positions, open orders and history one tap away, profile, settings, and help.
+- **Profile** has a name you can change, account totals, who you follow and what you've done. **Settings** covers color, order checks, starting size and leverage, how early to warn about liquidation, and shortcuts. Both are saved in the browser. The real product would add sign-in, wallets and security here.
 - Phones get a tab bar and the ticket as a sheet.
 
 ## What's real and what isn't
