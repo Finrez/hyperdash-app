@@ -1,3 +1,4 @@
+import { ArrowDown, ArrowUp } from 'lucide-react';
 import { market, num, pct } from '../engine.js';
 import { near, cancel, cancelAll, close, closeAll, go, liqOf, margin, need, pnl, risky, room, set, topUp, useStore, type Blot, type Pos } from '../store';
 import { Delta, Px, usd } from '../ui';
@@ -23,18 +24,20 @@ function Ladder({ p }: { p: Pos }) {
   const px = useStore((s) => s.px[p.m]), liq = liqOf(p), edge = p.long ? Math.max(px, p.entry) * 1.03 : Math.min(px, p.entry) * .97, at = (v: number) => `${Math.max(0, Math.min(100, (v - liq) / (edge - liq) * 100))}%`;
   return <span className="ladder" data-red={room(p) < near()} aria-hidden><i style={{ width: at(px) }} /><u style={{ left: at(p.entry) }} /></span>;
 }
+/** Direction and leverage, under the asset name. The arrow carries direction when color is off. */
+const Way = ({ long, lev }: { long: boolean; lev: number }) => { const I = long ? ArrowUp : ArrowDown; return <span className="way" data-long={long}><i><I size={11} strokeWidth={2.6} aria-hidden />{long ? 'Long' : 'Short'}</i> {+lev.toFixed(1)}×</span>; };
 export function Positions() {
   const pos = useStore((s) => s.pos), mkt = useStore((s) => s.mkt); useStore((s) => s.px);
   if (!pos.length) return <p className="dim none">No open positions. Your next order shows up here.</p>;
   return <div className="table" tabIndex={0} role="region" aria-label="Open positions"><table><thead><tr><th>Market</th><th>Size</th><th>Entry</th><th>Mark</th><th>Liquidation</th><th>Distance</th><th>TP / SL</th><th>Margin</th><th>Unrealized</th><th><button className="link" onClick={closeAll}>Close all</button></th></tr></thead>
-    <tbody>{pos.map((p) => { const g = pnl(p), r = room(p), dp = market(p.m)!.dp; return <tr key={p.id} data-red={r < near()} data-here={p.m === mkt}><td><button onClick={() => go({ view: 'trade', mkt: p.m })}><b>{p.m}</b> <span className="way" data-long={p.long}>{p.long ? 'Long' : 'Short'} {+p.lev.toFixed(1)}×</span></button></td><td>{usd(p.size)}</td><td><Px m={p.m} v={p.entry} /></td><td><Px m={p.m} /></td><td className="hot">{num(liqOf(p), dp)}</td><td><span className="dist"><span className="hot">{(r * 100).toFixed(1)}%</span><Ladder p={p} /></span></td><td className="dim">{p.tp ? num(p.tp, dp) : '–'} / {p.sl ? num(p.sl, dp) : '–'}</td><td>{usd(margin(p))}</td><td><Delta n={g}>{g >= 0 ? '+' : ''}{usd(g)} <small>{pct(g / margin(p) * 100, 1)}</small></Delta></td>
+    <tbody>{pos.map((p) => { const g = pnl(p), r = room(p), dp = market(p.m)!.dp; return <tr key={p.id} data-red={r < near()} data-here={p.m === mkt}><td><button onClick={() => go({ view: 'trade', mkt: p.m })}><b>{p.m}</b><Way long={p.long} lev={p.lev} /></button></td><td>{usd(p.size)}</td><td><Px m={p.m} v={p.entry} /></td><td><Px m={p.m} /></td><td className="hot">{num(liqOf(p), dp)}</td><td><span className="dist"><span className="hot">{(r * 100).toFixed(1)}%</span><Ladder p={p} /></span></td><td className="dim">{p.tp ? num(p.tp, dp) : '–'} / {p.sl ? num(p.sl, dp) : '–'}</td><td>{usd(margin(p))}</td><td><Delta n={g}>{g >= 0 ? '+' : ''}{usd(g)} <small>{pct(g / margin(p) * 100, 1)}</small></Delta></td>
       <td><span className="acts"><button className="btn line" onClick={() => topUp(p, Math.max(100, need(p, .1)))} aria-label={`Add margin to ${p.m}`}>Add margin</button><button className="btn line" onClick={() => close(p, .5)} aria-label={`Halve ${p.m}`}>Halve</button><button className="btn line" onClick={() => close(p)} aria-label={`Close ${p.m}`}>Close</button></span></td></tr>; })}</tbody></table></div>;
 }
 export function Orders() {
   const orders = useStore((s) => s.orders);
   if (!orders.length) return <p className="dim none">No orders are working.</p>;
   return <div className="table" tabIndex={0} role="region" aria-label="Open orders"><table><thead><tr><th>Market</th><th>Type</th><th>Size</th><th>Price</th><th>Filled</th><th>Placed</th><th><button className="link" onClick={cancelAll}>Cancel all</button></th></tr></thead>
-    <tbody>{orders.map((o) => <tr key={o.id}><td><button onClick={() => go({ view: 'trade', mkt: o.m })}><b>{o.m}</b> <span className="way" data-long={o.long}>{o.long ? 'Long' : 'Short'} {o.lev}×</span></button></td><td>{o.kind}</td><td>{usd(o.size)}</td><td>{o.px ? num(o.px, market(o.m)!.dp) : 'Market'}</td><td><span className="dist">{Math.round(o.done * 100)}%<span className="ladder" aria-hidden><i style={{ width: `${o.done * 100}%` }} /></span></span></td><td className="dim">{clock(o.from)}</td><td><button className="btn line" onClick={() => cancel(o)} aria-label={`Cancel ${o.m} ${o.kind}`}>Cancel</button></td></tr>)}</tbody></table></div>;
+    <tbody>{orders.map((o) => <tr key={o.id}><td><button onClick={() => go({ view: 'trade', mkt: o.m })}><b>{o.m}</b><Way long={o.long} lev={o.lev} /></button></td><td>{o.kind}</td><td>{usd(o.size)}</td><td>{o.px ? num(o.px, market(o.m)!.dp) : 'Market'}</td><td><span className="dist">{Math.round(o.done * 100)}%<span className="ladder" aria-hidden><i style={{ width: `${o.done * 100}%` }} /></span></span></td><td className="dim">{clock(o.from)}</td><td><button className="btn line" onClick={() => cancel(o)} aria-label={`Cancel ${o.m} ${o.kind}`}>Cancel</button></td></tr>)}</tbody></table></div>;
 }
 export function History() {
   const log = useStore((s) => s.log);
