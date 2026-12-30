@@ -125,6 +125,19 @@ dialog{border:0;border-radius:18px;padding:0;color:inherit;background:var(--floa
   .lean-w{padding:14px 16px 4px}.lean-h{display:none}.lean-w button{grid-template-columns:1fr auto;gap:8px 16px;padding:14px 0}.lean-l{grid-column:1/-1;grid-row:2;height:20px}.lean-l::after{top:0;bottom:0}.coh dl{gap:12px 32px}
 }
 @media(max-width:620px){.strip{font-size:12px}.find{margin-top:8px}.find ul{max-height:66dvh}.find .pick button{min-height:38px;padding:0 9px}.find li{min-height:52px}.movers{grid-template-columns:minmax(0,1fr)}.movers li:nth-child(n+2) button{border-top:1px solid var(--line)}}
+.thin{display:none}
+/* Phones: one 16px edge for everything, 12px between cards, and controls in even halves */
+@media(max-width:620px){
+  .wide{display:none}.thin{display:inline}
+  .chart{grid-template-rows:auto minmax(0,1fr);height:496px}.bar2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 16px}.bar2 .pick button{flex:1;min-height:36px;padding:0 4px;text-align:center}.zoom{margin:0;gap:1px;padding:3px;border-radius:10px;background:var(--well);box-shadow:var(--well-rim)}.zoom .icon-b{flex:1;width:auto;height:36px;border-radius:7px}
+  .book>.pick{align-self:stretch;margin:0 16px 10px}.book>.pick button{flex:1;min-height:36px;text-align:center}.book{padding-top:16px}
+  .mk{padding:10px 16px 12px;gap:4px 16px}.mk dl{margin:0}
+  .tabs{padding:0 7px}.table :is(th,td):first-child{padding-left:16px}.table :is(th,td):last-child{padding-right:16px}
+  .card,.who-l .card{padding:16px}.card.flush{padding:0}.stats div{padding:12px 16px}.page,.who-l{gap:12px}.card .log{margin:0 -16px}.head .pick{width:100%}.head .pick button{flex:1;min-height:36px;text-align:center}
+  .who-l .card .btn,.card>.btn{width:100%;min-height:44px}.coh dl{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;width:100%}
+  .who{align-items:flex-start;gap:14px}.who .av{margin-top:20px;width:48px;height:48px;font-size:17px}.who form{flex-wrap:nowrap}.who .fld{flex:1 1 0;min-width:0}.who .btn{min-height:44px}.who .fld input{height:44px}
+  .opt.stack:last-child{padding-bottom:0}.opt.stack .pick button{min-height:36px}.alert div{width:100%;gap:8px}.alert .btn{flex:1 1 auto;min-height:40px}
+}
 @media(max-width:374px){.tabbar .btn svg{display:none}}
 @media(prefers-reduced-transparency:reduce){:root{--float:#17171a}.sheet,dialog,.note span,.tabbar{backdrop-filter:none!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

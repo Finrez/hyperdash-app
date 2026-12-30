@@ -38,4 +38,4 @@ export function Glide({ to }: { to: unknown }) {
   }, [to]);
   return <i className="glide" ref={el} aria-hidden />;
 }
-export const Pick = <T extends string>({ of, on, set, label }: { of: readonly (readonly [T, string])[]; on: T; set: (v: T) => void; label: string }) => <div className="pick" role="group" aria-label={label}><Glide to={on} />{of.map(([v, t]) => <button key={v} aria-pressed={v === on} onClick={() => set(v)}>{t}</button>)}</div>;
+export const Pick = <T extends string>({ of, on, set, label }: { of: readonly (readonly [T, ReactNode])[]; on: T; set: (v: T) => void; label: string }) => <div className="pick" role="group" aria-label={label}><Glide to={on} />{of.map(([v, t]) => <button key={v} aria-pressed={v === on} onClick={() => set(v)}>{t}</button>)}</div>;
