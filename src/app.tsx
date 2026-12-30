@@ -1,24 +1,32 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CandlestickChart, Plus, Search, Settings2, UsersRound, Scale, Wallet } from 'lucide-react';
+import { CandlestickChart, Menu, Plus, Search, Settings2, UsersRound, Scale, Wallet, X } from 'lucide-react';
 import { MARKETS } from './engine.js';
 import { get, go, prefer, reset, risky, set, useStore, type View } from './store';
 import { Glide, Logo, Px, usd } from './ui';
 import { Alert, Portfolio, useAccount } from './views/portfolio';
-import { Trade } from './views/trade';
+import { Trade, Watch } from './views/trade';
 import { Cohorts } from './views/cohorts';
 import { Traders } from './views/traders';
 
-const PLACES: [View, string, typeof Scale][] = [['trade', 'Trade', CandlestickChart], ['portfolio', 'Portfolio', Wallet], ['cohorts', 'Cohorts', Scale], ['traders', 'Leaders', UsersRound]];
+const PLACES: [View, string, typeof Scale][] = [['trade', 'Trade', CandlestickChart], ['portfolio', 'Portfolio', Wallet], ['cohorts', 'Cohorts', Scale], ['traders', 'Follow', UsersRound]];
 const useRisk = () => { const pos = useStore((s) => s.pos); useStore((s) => s.px); return pos.filter(risky).length; };
 
 function Bar() {
   const view = useStore((s) => s.view), hot = useRisk(), a = useAccount();
-  return <header className="bar"><a className="logo" href="#trade" onClick={(e) => { e.preventDefault(); go({ view: 'trade' }); }}><Logo /></a>
+  return <header className="bar"><MenuButton /><a className="logo" href="#trade" onClick={(e) => { e.preventDefault(); go({ view: 'trade' }); }}><Logo /></a>
     <nav className="nav" aria-label="Main"><Glide to={view} />{PLACES.map(([v, t]) => <button key={v} aria-current={v === view ? 'page' : undefined} onClick={() => go({ view: v })}>{t}{v === 'portfolio' && hot > 0 && <b className="badge">{hot}<span className="sr"> near liquidation</span></b>}</button>)}</nav>
     <button className="seek" onClick={() => set({ seek: true })}><Search size={14} aria-hidden /><span>Find a market</span><kbd>⌘K</kbd></button>
     <dl className="acct"><div><dt>Free</dt><dd>{usd(a.cash)}</dd></div><div><dt>Value</dt><dd>{usd(a.total)}</dd></div></dl><Prefs /></header>;
 }
 const Foot = () => { const feed = useStore((s) => s.feed); return <footer className="foot"><p className="feed" data-on={feed === 'live'}><i aria-hidden />{feed === 'live' ? 'Live from Hyperliquid' : feed === 'connecting' ? 'Connecting' : 'Offline, using sample prices'}</p><p>Paper account</p><p className="keys"><kbd>L</kbd> Long <kbd>S</kbd> Short <kbd>⌘K</kbd> Markets</p></footer>; };
+const MenuButton = () => { const open = useStore((s) => s.menu); return <button className="icon-b burger" aria-label="Markets" aria-haspopup="dialog" aria-expanded={open} onClick={() => set({ menu: true })}><Menu size={19} /></button>; };
+/** The desktop sidebar, for windows too narrow to keep it on screen. */
+function Drawer() {
+  const open = useStore((s) => s.menu), box = useRef<HTMLDialogElement>(null), [used, setUsed] = useState(false);
+  useEffect(() => { const d = box.current!; if (open) { setUsed(true); if (!d.open) d.showModal(); d.querySelector('[aria-current]')?.scrollIntoView({ block: 'center' }); } else if (d.open) d.close(); }, [open, used]);
+  useEffect(() => { const wide = matchMedia('(min-width:1361px)'), shut = () => wide.matches && set({ menu: false }); wide.addEventListener('change', shut); return () => wide.removeEventListener('change', shut); }, []);
+  return <dialog ref={box} className="drawer" aria-label="Markets" onClose={() => set({ menu: false })} onClick={(e) => e.target === box.current && box.current!.close()}><header><h2>Markets</h2><button className="icon-b" aria-label="Close" onClick={() => box.current!.close()}><X size={18} /></button></header>{used && <Watch />}</dialog>;
+}
 function Prefs() {
   const [open, setOpen] = useState(false), box = useRef<HTMLDivElement>(null), classic = useStore((s) => s.classic), review = useStore((s) => s.review), keys = useStore((s) => s.keys);
   useEffect(() => { if (!open) return; const shut = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === 'Escape' : !box.current!.contains(e.target as Node)) { setOpen(false); if (e instanceof KeyboardEvent) box.current!.querySelector('button')!.focus(); } }; addEventListener('pointerdown', shut); addEventListener('keydown', shut); return () => { removeEventListener('pointerdown', shut); removeEventListener('keydown', shut); }; }, [open]);
@@ -49,8 +57,8 @@ export function App() {
   const View = { trade: Trade, portfolio: Portfolio, cohorts: Cohorts, traders: Traders }[view];
   return <><a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')!.focus(); }}>Skip to content</a>
     <aside className="strip" aria-label="About this page">Redesign concept by <a href="https://finrez.xyz">Finrez</a>, with a paper account. The real terminal is at <a href="https://hyperdash.com">hyperdash.com</a>.</aside>
-    <header className="phone-top"><Logo /><span><button className="icon-b" aria-label="Find a market" onClick={() => set({ seek: true })}><Search size={19} /></button><Prefs /></span></header>
+    <header className="phone-top"><MenuButton /><Logo /><span><button className="icon-b" aria-label="Find a market" onClick={() => set({ seek: true })}><Search size={19} /></button><Prefs /></span></header>
     <Bar /><Alert /><main id="main" tabIndex={-1} key={view} data-view={view}><View /></main><Foot />
     <nav className="tabbar" aria-label="Quick links"><Glide to={view} />{PLACES.map(([v, t, I]) => <button key={v} aria-current={v === view ? 'page' : undefined} onClick={() => go({ view: v })}><I size={20} aria-hidden /><span>{t}</span>{v === 'portfolio' && hot > 0 && <b className="badge">{hot}</b>}</button>)}<button className="btn solid" onClick={() => go({ view: 'trade', ticket: true })}><Plus size={16} aria-hidden />Order</button></nav>
-    <div className="note" role="status">{note && <span>{note}</span>}</div>{seek && <Seek />}</>;
+    <div className="note" role="status">{note && <span>{note}</span>}</div>{seek && <Seek />}<Drawer /></>;
 }

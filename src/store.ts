@@ -9,14 +9,14 @@ export type Ctx = { px: number; prev: number; vol: number; oi: number; fund: num
 type State = {
   view: View; mkt: string; feed: 'connecting' | 'live' | 'sample'; px: Record<string, number>; ctx: Record<string, Ctx>; book: { bids: number[][]; asks: number[][] } | null;
   pos: Pos[]; orders: Order[]; log: { id: number; at: number; text: string }[]; cash: number; copy: Record<string, { cap: number; stop: number }>;
-  tape: Trade[]; pick: { px: number; n: number } | null; keys: boolean; classic: boolean; review: boolean; note: string; ticket: boolean; seek: boolean; draft: { long: boolean } | null;
+  tape: Trade[]; pick: { px: number; n: number } | null; keys: boolean; classic: boolean; review: boolean; note: string; ticket: boolean; seek: boolean; menu: boolean; draft: { long: boolean } | null;
 };
 const KEY = 'hyperdash-concept-3';
 let saved: Partial<State> = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { /* private window */ }
 
 let state: State = {
   view: 'trade', mkt: 'SP500', feed: 'connecting', px: Object.fromEntries(MARKETS.map((m) => [m.id, m.px])), ctx: {}, book: null,
-  pos: [], orders: [], log: [], cash: 25000, copy: {}, tape: [], pick: null, keys: true, classic: true, review: true, note: '', ticket: false, seek: false, draft: null, ...saved,
+  pos: [], orders: [], log: [], cash: 25000, copy: {}, tape: [], pick: null, keys: true, classic: true, review: true, note: '', ticket: false, seek: false, menu: false, draft: null, ...saved,
 };
 const subs = new Set<() => void>();
 export const get = () => state;
@@ -80,7 +80,7 @@ export function topUp(p: Pos, by: number) {
 export const closeAll = () => { state.pos.slice().forEach((p) => close(p)); say('Every position is closed'); };
 export const cancelAll = () => { state.orders.slice().forEach(cancel); say('Every order is stopped'); };
 export function cancel(o: Order) { const back = o.size / o.lev * (1 - o.done); set({ cash: state.cash + back, orders: state.orders.filter((q) => q.id !== o.id), pos: o.done > 0 ? open(state.pos, { ...o, size: o.size * o.done }, o.fill || state.px[o.m]) : state.pos, log: write(`Stopped the ${o.m} ${o.kind} at ${Math.round(o.done * 100)}%`) }); keep(); say(`${o.m} ${o.kind} stopped`); }
-export function toggleCopy(name: string, rule?: { cap: number; stop: number }) { const copy = { ...state.copy }; if (rule) copy[name] = rule; else delete copy[name]; set({ copy, log: write(rule ? `Copying ${name} with up to $${rule.cap.toLocaleString('en-US')}` : `Stopped copying ${name}`) }); keep(); say(rule ? `Copying ${name}` : `Stopped copying ${name}`); }
+export function toggleCopy(name: string, rule?: { cap: number; stop: number }) { const copy = { ...state.copy }; if (rule) copy[name] = rule; else delete copy[name]; set({ copy, log: write(rule ? `Following ${name} with up to $${rule.cap.toLocaleString('en-US')}` : `Stopped following ${name}`) }); keep(); say(rule ? `Following ${name}` : `Stopped following ${name}`); }
 export const prefer = (p: Partial<Pick<State, 'classic' | 'review' | 'keys'>>) => { set(p); keep(); };
 
 /** Moves working orders along, and closes anything the market has liquidated. */
@@ -100,7 +100,7 @@ function step() {
 let feed: any;
 export function go(p: { view?: View; mkt?: string; draft?: { long: boolean } | null; ticket?: boolean }) {
   if (p.mkt && p.mkt !== state.mkt) { set({ book: null, tape: [] }); feed?.watch(p.mkt); }
-  set({ seek: false, ...p }); history.replaceState(null, '', p.view || p.mkt ? `#${state.view}${state.view === 'trade' ? `/${state.mkt}` : ''}` : location.hash);
+  set({ seek: false, menu: false, ...p }); history.replaceState(null, '', p.view || p.mkt ? `#${state.view}${state.view === 'trade' ? `/${state.mkt}` : ''}` : location.hash);
   if (p.view) document.getElementById('main')?.scrollTo(0, 0), scrollTo(0, 0);
 }
 export function boot() {
