@@ -10,7 +10,7 @@ const WHO = [
 /** You set what it can spend and when it stops before copying starts. */
 export function Traders() {
   const copy = useStore((s) => s.copy), cash = useStore((s) => s.cash), [at, setAt] = useState(''), [cap, setCap] = useState('2000'), [stop, setStop] = useState('10');
-  return <div className="page"><header className="head"><div><h1>Copy someone, on your terms</h1><p>Set the most it can spend and the loss that stops it. Then it starts.</p></div></header>
+  return <div className="page"><header className="head"><div><h1>Copy a leader, on your terms</h1><p>Set the most it can spend and the loss that stops it. Then it starts.</p></div></header>
     <ul className="who-l">{WHO.map((w) => { const on = copy[w.n]; return <li key={w.n} className="card" data-on={!!on}><div className="who-h"><h2>{w.n}</h2><small className="mono">{w.a}</small></div><p className="who-n"><b className="n">{usd(w.all)}</b><span>made in total</span></p>
       <dl><div><dt>Open now</dt><dd><Delta n={w.open}>{w.open > 0 ? '+' : ''}{usd(w.open)}</Delta></dd></div><div><dt>Leverage</dt><dd>{w.lev}×</dd></div><div><dt>Margin in use</dt><dd>{w.used}%</dd></div><div><dt>Traded</dt><dd>{w.vol}</dd></div></dl>
       {on ? <div className="who-a"><p>Copying with up to {usd(on.cap)}. Stops at a {on.stop}% loss.</p><button className="btn" onClick={() => toggleCopy(w.n)}>Stop copying</button></div>

@@ -8,7 +8,7 @@ import { Trade } from './views/trade';
 import { Cohorts } from './views/cohorts';
 import { Traders } from './views/traders';
 
-const PLACES: [View, string, typeof Scale][] = [['trade', 'Trade', CandlestickChart], ['portfolio', 'Portfolio', Wallet], ['cohorts', 'Cohorts', Scale], ['traders', 'Copy', UsersRound]];
+const PLACES: [View, string, typeof Scale][] = [['trade', 'Trade', CandlestickChart], ['portfolio', 'Portfolio', Wallet], ['cohorts', 'Cohorts', Scale], ['traders', 'Leaders', UsersRound]];
 const useRisk = () => { const pos = useStore((s) => s.pos); useStore((s) => s.px); return pos.filter(risky).length; };
 
 function Bar() {

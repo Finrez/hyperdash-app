@@ -13,7 +13,7 @@ A redesign concept by [Finrez](https://finrez.xyz) for the [Hyperdash](https://h
 - **The alert bar** appears on every screen when the price is within 5% of a liquidation, with the fix in it: the exact margin to add, halve, or close.
 - **Portfolio** has account value, margin in use, long against short, and every position with its distance to liquidation.
 - **Cohorts** puts every wallet group on one line, leaning toward the side it has more money on.
-- **Copy** won't start copying until you've set a spending cap and a stopping point.
+- **Leaders** won't start copying until you've set a spending cap and a stopping point.
 - Phones get a tab bar and the ticket as a sheet.
 
 ## What's real and what isn't
