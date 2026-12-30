@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CandlestickChart, Plus, Search, Settings2, UsersRound, Scale, Wallet } from 'lucide-react';
 import { MARKETS } from './engine.js';
 import { get, go, prefer, reset, risky, set, useStore, type View } from './store';
-import { Logo, Px, usd } from './ui';
+import { Glide, Logo, Px, usd } from './ui';
 import { Alert, Portfolio, useAccount } from './views/portfolio';
 import { Trade } from './views/trade';
 import { Cohorts } from './views/cohorts';
@@ -14,7 +14,7 @@ const useRisk = () => { const pos = useStore((s) => s.pos); useStore((s) => s.px
 function Bar() {
   const view = useStore((s) => s.view), hot = useRisk(), a = useAccount();
   return <header className="bar"><a className="logo" href="#trade" onClick={(e) => { e.preventDefault(); go({ view: 'trade' }); }}><Logo /></a>
-    <nav className="nav" aria-label="Main">{PLACES.map(([v, t]) => <button key={v} aria-current={v === view ? 'page' : undefined} onClick={() => go({ view: v })}>{t}{v === 'portfolio' && hot > 0 && <b className="badge">{hot}<span className="sr"> near liquidation</span></b>}</button>)}</nav>
+    <nav className="nav" aria-label="Main"><Glide to={view} />{PLACES.map(([v, t]) => <button key={v} aria-current={v === view ? 'page' : undefined} onClick={() => go({ view: v })}>{t}{v === 'portfolio' && hot > 0 && <b className="badge">{hot}<span className="sr"> near liquidation</span></b>}</button>)}</nav>
     <button className="seek" onClick={() => set({ seek: true })}><Search size={14} aria-hidden /><span>Find a market</span><kbd>⌘K</kbd></button>
     <dl className="acct"><div><dt>Free</dt><dd>{usd(a.cash)}</dd></div><div><dt>Value</dt><dd>{usd(a.total)}</dd></div></dl><Prefs /></header>;
 }
@@ -51,6 +51,6 @@ export function App() {
     <aside className="strip" aria-label="About this page">Redesign concept by <a href="https://finrez.xyz">Finrez</a>, with a paper account. The real terminal is at <a href="https://hyperdash.com">hyperdash.com</a>.</aside>
     <header className="phone-top"><Logo /><span><button className="icon-b" aria-label="Find a market" onClick={() => set({ seek: true })}><Search size={19} /></button><Prefs /></span></header>
     <Bar /><Alert /><main id="main" tabIndex={-1} key={view} data-view={view}><View /></main><Foot />
-    <nav className="tabbar" aria-label="Quick links">{PLACES.map(([v, t, I]) => <button key={v} aria-current={v === view ? 'page' : undefined} onClick={() => go({ view: v })}><I size={20} aria-hidden /><span>{t}</span>{v === 'portfolio' && hot > 0 && <b className="badge">{hot}</b>}</button>)}<button className="btn solid" onClick={() => go({ view: 'trade', ticket: true })}><Plus size={16} aria-hidden />Order</button></nav>
+    <nav className="tabbar" aria-label="Quick links"><Glide to={view} />{PLACES.map(([v, t, I]) => <button key={v} aria-current={v === view ? 'page' : undefined} onClick={() => go({ view: v })}><I size={20} aria-hidden /><span>{t}</span>{v === 'portfolio' && hot > 0 && <b className="badge">{hot}</b>}</button>)}<button className="btn solid" onClick={() => go({ view: 'trade', ticket: true })}><Plus size={16} aria-hidden />Order</button></nav>
     <div className="note" role="status">{note && <span>{note}</span>}</div>{seek && <Seek />}</>;
 }

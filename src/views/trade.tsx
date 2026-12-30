@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ChevronDown, Minus, Plus, X } from 'lucide-react';
 import { ALGOS, MARKETS, big, candles, drawField, fieldY, liquidation, market, model, num, pct } from '../engine.js';
 import { get, go, instant, liqOf, place, set, sliced, useStore } from '../store';
-import { Canvas, Delta, Pick, Px, usd } from '../ui';
+import { Canvas, Delta, Glide, Pick, Px, usd } from '../ui';
 import { Blotter } from './portfolio';
 
 type K = { t: number; o: number; h: number; l: number; c: number; v: number };
@@ -86,7 +86,7 @@ function Ticket({ m }: { m: string }) {
   const no = !usdSize ? 'Enter a size' : cost > cash ? `You need ${usd(cost)} and have ${usd(cash)} free` : priced && !+at ? `Enter a price for the ${kind.toLowerCase()}` : timed && !(+mins > 0) ? 'Enter how long it should run' : guard && +tp && (long ? +tp <= entry : +tp >= entry) ? `Take profit goes ${long ? 'above' : 'below'} ${num(entry, mk.dp)}` : guard && +sl && (long ? +sl >= entry || +sl <= liq : +sl <= entry || +sl >= liq) ? `Stop goes from ${num(Math.min(entry, liq), 0)} to ${num(Math.max(entry, liq), 0)}` : '';
   const send = () => { place({ m, long, size: usdSize, lev, kind, px: priced ? +at : undefined, mins: Math.max(1, +mins), tp: guard && +tp ? +tp : undefined, sl: guard && +sl ? +sl : undefined }); setCheck(false); setTp(''); setSl(''); setGuard(false); set({ ticket: false }); }, side = long ? 'Long' : 'Short';
   return <section className="ticket" data-open={open} ref={box} aria-label="New order"><header><h2>Order {m}</h2><button className="icon-b shut" aria-label="Close the order" onClick={() => set({ ticket: false })}><X size={18} /></button></header>
-    <div className="sides" data-long={long} role="group" aria-label="Direction"><button aria-pressed={long} onClick={() => setLong(true)}><ArrowUp size={15} aria-hidden />Long</button><button aria-pressed={!long} onClick={() => setLong(false)}><ArrowDown size={15} aria-hidden />Short</button></div>
+    <div className="sides" data-long={long} role="group" aria-label="Direction"><Glide to={long} /><button aria-pressed={long} onClick={() => setLong(true)}><ArrowUp size={15} aria-hidden />Long</button><button aria-pressed={!long} onClick={() => setLong(false)}><ArrowDown size={15} aria-hidden />Short</button></div>
     <label className="fld"><span>Order type</span><select value={kind} onChange={(e) => { setKind(e.target.value); if (!sliced(e.target.value) && !instant(e.target.value)) setAt(px.toFixed(mk.dp)); }}>{['Market', 'Limit', 'Conditional', 'Advanced'].map((g) => <optgroup key={g} label={g}>{ALGOS.filter((a) => a[2] === g).map(([k]) => <option key={k}>{k}</option>)}</optgroup>)}</select><small>{say}</small></label>
     <label className="fld"><span>Size <em>{px ? `${num(usdSize / px, usdSize / px < 10 ? 4 : 2)} ${m}` : ''}</em></span><i className="pre">$</i><input ref={sizeBox} inputMode="decimal" value={size} onChange={(e) => setSize(e.target.value.replace(/[^\d.]/g, ''))} /></label>
     <div className="parts" role="group" aria-label="Share of free cash">{[10, 25, 50, 100].map((p) => <button key={p} onClick={() => setSize(String(Math.floor(cash * p / 100 * lev)))}>{p}%</button>)}</div>

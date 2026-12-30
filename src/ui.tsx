@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import { LOGO, market, num } from './engine.js';
 import { useStore } from './store';
 
@@ -24,4 +24,18 @@ export function Canvas({ draw, fps = 30, className, ...rest }: { draw: (c: Canva
   }, [fps]);
   return <canvas ref={el} className={className} {...rest} />;
 }
-export const Pick = <T extends string>({ of, on, set, label }: { of: readonly (readonly [T, string])[]; on: T; set: (v: T) => void; label: string }) => <div className="pick" role="group" aria-label={label}>{of.map(([v, t]) => <button key={v} aria-pressed={v === on} onClick={() => set(v)}>{t}</button>)}</div>;
+/** One piece of glass that travels to whichever sibling is selected. The edge in front moves faster, so it stretches as it goes. */
+export function Glide({ to }: { to: unknown }) {
+  const el = useRef<HTMLElement>(null), was = useRef<{ l: number; r: number } | null>(null);
+  useLayoutEffect(() => {
+    const me = el.current!, box = me.parentElement!;
+    const place = () => {
+      const on = box.querySelector<HTMLElement>(':scope > :is([aria-current], [aria-pressed=true])'); me.hidden = !on || !box.clientWidth; if (me.hidden) { was.current = null; return; }
+      const l = on!.offsetLeft, r = box.clientWidth - l - on!.offsetWidth, p = was.current; if (p && p.l === l && p.r === r) return;
+      me.dataset.go = !p ? 'set' : l > p.l ? 'right' : 'left'; Object.assign(me.style, { left: `${l}px`, right: `${r}px`, top: `${on!.offsetTop}px`, height: `${on!.offsetHeight}px` }); was.current = { l, r };
+    };
+    place(); const o = new ResizeObserver(place); o.observe(box); [...box.children].forEach((c) => c !== me && o.observe(c)); return () => o.disconnect();
+  }, [to]);
+  return <i className="glide" ref={el} aria-hidden />;
+}
+export const Pick = <T extends string>({ of, on, set, label }: { of: readonly (readonly [T, string])[]; on: T; set: (v: T) => void; label: string }) => <div className="pick" role="group" aria-label={label}><Glide to={on} />{of.map(([v, t]) => <button key={v} aria-pressed={v === on} onClick={() => set(v)}>{t}</button>)}</div>;

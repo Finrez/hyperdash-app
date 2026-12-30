@@ -24,6 +24,15 @@ A redesign concept by [Finrez](https://finrez.xyz) for the [Hyperdash](https://h
 - **Sample:** the three traders, from Hyperdash's Trader Positioning page.
 - **Paper:** the account and every order. Nothing connects to a wallet, asks for a key or places a trade. It's saved in this browser only.
 
+## Materials
+
+Everything is lit from above, and each surface is one of four materials, defined once at the top of `src/style.css`:
+
+- **Glass** (`--glass`, `--rim`): raised and neutral. Secondary buttons, selected tabs, keycaps.
+- **Tint** (`--c`): raised and colored. Long is green, short is red, liquidation fixes are amber, everything else is white. Change `--c` and the highlight, shade and glow follow.
+- **Well** (`--well`): cut into the panel. Fields, segmented controls, switches.
+- **Float** (`--float`): hangs over the page and blurs it. Preferences, market search, messages, the phone tab bar. It turns solid for people who ask for less transparency.
+
 ## Run it
 
 ```
