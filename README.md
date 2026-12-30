@@ -17,6 +17,7 @@ A redesign concept by [Finrez](https://finrez.xyz) for the [Hyperdash](https://h
 - **Finding a market:** press its name on the chart, or ⌘K. The list can be searched or filtered by kind, with price, volume and the day's move. Wide windows also keep it on screen at the left.
 - **The phone menu** has your account, every screen with positions, open orders and history one tap away, profile, settings, and help.
 - **Profile** has a name you can change, account totals, who you follow and what you've done. **Settings** covers color, order checks, starting size and leverage, how early to warn about liquidation, and shortcuts. Both are saved in the browser. The real product would add sign-in, wallets and security here.
+- **Motion** confirms what you did or shows where something came from. Prices tint when they move, but a number is never held back or counted up. Everything stops for people who ask for reduced motion.
 - Phones get a tab bar and the ticket as a sheet.
 
 ## What's real and what isn't
@@ -50,4 +51,3 @@ React, TypeScript and Vite. `src/engine.js` (data, model and drawing) is shared 
 - Swap the estimated field for Hyperdash's own position data.
 - Confirm the maintenance margin rule per market. This uses Hyperliquid's general one, half the initial margin at the highest leverage.
 - Bring over what the concept leaves out: custom layouts, widgets, RFQ, news, wallet alerts, languages and sign-in.
-- **Motion** confirms what you did or shows where something came from. Prices tint when they move, but a number is never held back or counted up. Everything stops for people who ask for reduced motion.
