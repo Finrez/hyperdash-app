@@ -1,6 +1,5 @@
-import { useState } from 'react';
 import { market, num, pct } from '../engine.js';
-import { NEAR, cancel, cancelAll, close, closeAll, go, liqOf, margin, need, pnl, risky, room, topUp, useStore, type Pos } from '../store';
+import { NEAR, cancel, cancelAll, close, closeAll, go, liqOf, margin, need, pnl, risky, room, set, topUp, useStore, type Blot, type Pos } from '../store';
 import { Delta, Px, usd } from '../ui';
 
 const clock = (t: number) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -43,7 +42,7 @@ export function History() {
 }
 const TABS = [['positions', 'Positions'], ['orders', 'Open orders'], ['history', 'History']] as const;
 export function Blotter() {
-  const [tab, setTab] = useState<'positions' | 'orders' | 'history'>('positions'), np = useStore((s) => s.pos.length), no = useStore((s) => s.orders.length);
+  const tab = useStore((s) => s.blot), setTab = (blot: Blot) => set({ blot }), np = useStore((s) => s.pos.length), no = useStore((s) => s.orders.length);
   return <section className="blotter" aria-label="Your account"><div className="tabs" role="tablist" aria-label="Your account" onKeyDown={(e) => { const i = TABS.findIndex(([k]) => k === tab), n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key]; if (n === undefined) return; e.preventDefault(); const k = TABS[(n + TABS.length) % TABS.length][0]; setTab(k); document.getElementById(`t-${k}`)?.focus(); }}>{TABS.map(([k, t]) => <button key={k} id={`t-${k}`} role="tab" aria-selected={tab === k} aria-controls="blot" tabIndex={tab === k ? 0 : -1} onClick={() => setTab(k)}>{t}{k === 'positions' && np > 0 && <em>{np}</em>}{k === 'orders' && no > 0 && <em>{no}</em>}</button>)}</div>
     <div id="blot" role="tabpanel" aria-labelledby={`t-${tab}`} tabIndex={-1}>{{ positions: <Positions />, orders: <Orders />, history: <History /> }[tab]}</div></section>;
 }

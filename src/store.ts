@@ -4,19 +4,20 @@ import { Feed, MARKETS, contexts, liquidation, market } from './engine.js';
 
 export type Pos = { id: number; m: string; long: boolean; size: number; entry: number; lev: number; add: number; tp?: number; sl?: number };
 export type Order = { id: number; m: string; long: boolean; size: number; lev: number; kind: string; px?: number; from: number; mins: number; done: number; fill: number; add: number; tp?: number; sl?: number };
+export type Blot = 'positions' | 'orders' | 'history';
 export type View = 'trade' | 'portfolio' | 'cohorts' | 'traders';
 export type Ctx = { px: number; prev: number; vol: number; oi: number; fund: number };
 type State = {
   view: View; mkt: string; feed: 'connecting' | 'live' | 'sample'; px: Record<string, number>; ctx: Record<string, Ctx>; book: { bids: number[][]; asks: number[][] } | null;
   pos: Pos[]; orders: Order[]; log: { id: number; at: number; text: string }[]; cash: number; copy: Record<string, { cap: number; stop: number }>;
-  tape: Trade[]; pick: { px: number; n: number } | null; keys: boolean; classic: boolean; review: boolean; note: string; ticket: boolean; seek: boolean; menu: boolean; draft: { long: boolean } | null;
+  tape: Trade[]; pick: { px: number; n: number } | null; keys: boolean; classic: boolean; review: boolean; note: string; ticket: boolean; seek: boolean; menu: boolean; blot: Blot; draft: { long: boolean } | null;
 };
 const KEY = 'hyperdash-concept-3';
 let saved: Partial<State> = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { /* private window */ }
 
 let state: State = {
   view: 'trade', mkt: 'SP500', feed: 'connecting', px: Object.fromEntries(MARKETS.map((m) => [m.id, m.px])), ctx: {}, book: null,
-  pos: [], orders: [], log: [], cash: 25000, copy: {}, tape: [], pick: null, keys: true, classic: true, review: true, note: '', ticket: false, seek: false, menu: false, draft: null, ...saved,
+  pos: [], orders: [], log: [], cash: 25000, copy: {}, tape: [], pick: null, keys: true, classic: true, review: true, note: '', ticket: false, seek: false, menu: false, blot: 'positions', draft: null, ...saved,
 };
 const subs = new Set<() => void>();
 export const get = () => state;
@@ -98,7 +99,7 @@ function step() {
 }
 
 let feed: any;
-export function go(p: { view?: View; mkt?: string; draft?: { long: boolean } | null; ticket?: boolean }) {
+export function go(p: { view?: View; mkt?: string; draft?: { long: boolean } | null; ticket?: boolean; blot?: Blot }) {
   if (p.mkt && p.mkt !== state.mkt) { set({ book: null, tape: [] }); feed?.watch(p.mkt); }
   set({ seek: false, menu: false, ...p }); history.replaceState(null, '', p.view || p.mkt ? `#${state.view}${state.view === 'trade' ? `/${state.mkt}` : ''}` : location.hash);
   if (p.view) document.getElementById('main')?.scrollTo(0, 0), scrollTo(0, 0);

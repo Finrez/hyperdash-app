@@ -56,7 +56,7 @@ function Chart({ m }: { m: string }) {
   </section>;
 }
 
-export function Watch() {
+function Watch() {
   const mkt = useStore((s) => s.mkt), ctx = useStore((s) => s.ctx), px = useStore((s) => s.px), [cls, setCls] = useState('All markets'), rows = MARKETS.filter((x) => cls === 'All markets' || x.cls === cls);
   return <section className="watch" aria-label="Markets"><label><span className="sr">Kind of market</span><select value={cls} onChange={(e) => setCls(e.target.value)}>{['All markets', 'Equities', 'Commodities', 'FX', 'Crypto'].map((c) => <option key={c}>{c}</option>)}</select></label>
     <ul>{rows.map((x) => { const c = ctx[x.id], d = c?.prev ? (px[x.id] / c.prev - 1) * 100 : null; return <li key={x.id}><button aria-current={x.id === mkt ? 'true' : undefined} onClick={() => go({ mkt: x.id, view: 'trade' })}><b>{x.id}</b><Px m={x.id} /><small>{c ? big(c.vol) : x.name}</small>{d === null ? <span /> : <Delta n={d}>{pct(d)}</Delta>}</button></li>; })}</ul></section>;

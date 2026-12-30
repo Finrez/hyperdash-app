@@ -14,7 +14,8 @@ A redesign concept by [Finrez](https://finrez.xyz) for the [Hyperdash](https://h
 - **Portfolio** has account value, margin in use, long against short, and every position with its distance to liquidation.
 - **Cohorts** puts every wallet group on one line, leaning toward the side it has more money on.
 - **Follow** won't start copying someone until you've set a spending cap and a stopping point.
-- Where the market list doesn't fit, on phones and narrow windows, the menu icon opens it in a drawer.
+- **Finding a market:** press its name on the chart, or ⌘K. The list can be searched or filtered by kind, with price, volume and the day's move. Wide windows also keep it on screen at the left.
+- **The phone menu** has your account, every screen with positions, open orders and history one tap away, settings, and help.
 - Phones get a tab bar and the ticket as a sheet.
 
 ## What's real and what isn't
