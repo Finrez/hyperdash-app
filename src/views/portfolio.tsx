@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { market, num, pct } from '../engine.js';
 import { near, cancel, cancelAll, close, closeAll, go, liqOf, margin, need, pnl, risky, room, set, topUp, useStore, type Blot, type Pos } from '../store';
-import { Delta, Px, usd } from '../ui';
+import { Delta, Px, usd, Glide } from '../ui';
 
 const clock = (t: number) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 export const useAccount = () => {
@@ -27,7 +27,8 @@ function Ladder({ p }: { p: Pos }) {
 /** Direction and leverage, under the asset name. The arrow carries direction when color is off. */
 const Way = ({ long, lev }: { long: boolean; lev: number }) => { const I = long ? ArrowUp : ArrowDown; return <span className="way" data-long={long}><i><I size={11} strokeWidth={2.6} aria-hidden />{long ? 'Long' : 'Short'}</i> {+lev.toFixed(1)}×</span>; };
 export function Positions() {
-  const pos = useStore((s) => s.pos), mkt = useStore((s) => s.mkt); useStore((s) => s.px);
+  const pos = useStore((s) => s.pos), mkt = useStore((s) => s.mkt), ready = useStore((s) => s.ready); useStore((s) => s.px);
+  if (!ready) return <div className="shape" aria-busy="true"><span className="sr">Loading your positions</span>{[0, 1, 2, 3].map((i) => <i key={i} />)}</div>;
   if (!pos.length) return <p className="dim none">No open positions. Your next order shows up here.</p>;
   return <div className="table" tabIndex={0} role="region" aria-label="Open positions"><table><thead><tr><th>Market</th><th>Size</th><th>Entry</th><th>Mark</th><th>Liquidation</th><th>Distance</th><th>TP / SL</th><th>Margin</th><th>Unrealized</th><th><button className="link" onClick={closeAll}>Close all</button></th></tr></thead>
     <tbody>{pos.map((p) => { const g = pnl(p), r = room(p), dp = market(p.m)!.dp; return <tr key={p.id} data-red={r < near()} data-here={p.m === mkt}><td><button onClick={() => go({ view: 'trade', mkt: p.m })}><b>{p.m}</b><Way long={p.long} lev={p.lev} /></button></td><td>{usd(p.size)}</td><td><Px m={p.m} v={p.entry} /></td><td><Px m={p.m} /></td><td className="hot">{num(liqOf(p), dp)}</td><td><span className="dist"><span className="hot">{(r * 100).toFixed(1)}%</span><Ladder p={p} /></span></td><td className="dim">{p.tp ? num(p.tp, dp) : '–'} / {p.sl ? num(p.sl, dp) : '–'}</td><td>{usd(margin(p))}</td><td><Delta n={g}>{g >= 0 ? '+' : ''}{usd(g)} <small>{pct(g / margin(p) * 100, 1)}</small></Delta></td>
@@ -46,8 +47,8 @@ export function History() {
 const TABS = [['positions', 'Positions'], ['orders', 'Open orders'], ['history', 'History']] as const;
 export function Blotter() {
   const tab = useStore((s) => s.blot), setTab = (blot: Blot) => set({ blot }), np = useStore((s) => s.pos.length), no = useStore((s) => s.orders.length);
-  return <section className="blotter" aria-label="Your account"><div className="tabs" role="tablist" aria-label="Your account" onKeyDown={(e) => { const i = TABS.findIndex(([k]) => k === tab), n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key]; if (n === undefined) return; e.preventDefault(); const k = TABS[(n + TABS.length) % TABS.length][0]; setTab(k); document.getElementById(`t-${k}`)?.focus(); }}>{TABS.map(([k, t]) => <button key={k} id={`t-${k}`} role="tab" aria-selected={tab === k} aria-controls="blot" tabIndex={tab === k ? 0 : -1} onClick={() => setTab(k)}>{t}{k === 'positions' && np > 0 && <em>{np}</em>}{k === 'orders' && no > 0 && <em>{no}</em>}</button>)}</div>
-    <div id="blot" role="tabpanel" aria-labelledby={`t-${tab}`} tabIndex={-1}>{{ positions: <Positions />, orders: <Orders />, history: <History /> }[tab]}</div></section>;
+  return <section className="blotter" aria-label="Your account"><div className="tabs" role="tablist" aria-label="Your account" onKeyDown={(e) => { const i = TABS.findIndex(([k]) => k === tab), n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key]; if (n === undefined) return; e.preventDefault(); const k = TABS[(n + TABS.length) % TABS.length][0]; setTab(k); document.getElementById(`t-${k}`)?.focus(); }}><Glide to={tab} />{TABS.map(([k, t]) => <button key={k} id={`t-${k}`} role="tab" aria-selected={tab === k} aria-controls="blot" tabIndex={tab === k ? 0 : -1} onClick={() => setTab(k)}>{t}{k === 'positions' && np > 0 && <em key={np}>{np}</em>}{k === 'orders' && no > 0 && <em key={no}>{no}</em>}</button>)}</div>
+    <div id="blot" key={tab} role="tabpanel" aria-labelledby={`t-${tab}`} tabIndex={-1}>{{ positions: <Positions />, orders: <Orders />, history: <History /> }[tab]}</div></section>;
 }
 export function Portfolio() {
   const a = useAccount(), ctx = useStore((s) => s.ctx), px = useStore((s) => s.px), pos = useStore((s) => s.pos), long = pos.filter((p) => p.long).reduce((x, p) => x + p.size, 0), short = pos.filter((p) => !p.long).reduce((x, p) => x + p.size, 0);

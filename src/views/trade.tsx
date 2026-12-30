@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ChevronDown, Minus, Plus, X } from 'lucide-react';
 import { ALGOS, MARKETS, big, candles, drawField, fieldY, liquidation, market, model, num, pct } from '../engine.js';
 import { get, go, instant, liqOf, place, set, sliced, useStore } from '../store';
-import { Canvas, Delta, Glide, Pick, Px, usd } from '../ui';
+import { Canvas, Delta, Glide, Pick, Px, usd, still } from '../ui';
 import { Blotter } from './portfolio';
 
 type K = { t: number; o: number; h: number; l: number; c: number; v: number };
@@ -14,7 +14,7 @@ function Chart({ m }: { m: string }) {
   const mk = market(m)!, [step, setStep] = useState<'15m' | '1h' | '4h' | '1d'>('4h'), [mode, setMode] = useState<'candles' | 'field'>('candles'), [levels, setLevels] = useState(true), [avg, setAvg] = useState(false), [data, setData] = useState<{ rows: K[]; live: boolean } | null>(null);
   const px = useStore((s) => s.px[m]), pos = useStore((s) => s.pos).filter((p) => p.m === m), orders = useStore((s) => s.orders).filter((o) => o.m === m && o.px), classic = useStore((s) => s.classic);
   const ptr = useRef<{ x: number; y: number } | null>(null), t0 = useRef(0), win = useRef({ n: innerWidth < 700 ? 60 : 110, back: 0 }), drag = useRef<{ x: number; back: number } | null>(null), plot = useRef<HTMLDivElement>(null), wide = useRef(1), [tip, setTip] = useState('');
-  useEffect(() => { let on = true; setData(null); t0.current = 0; win.current.back = 0; const pull = () => candles(mk, step, 320).then((d) => on && setData(d)); pull(); const id = setInterval(() => document.hidden || pull(), 60000); return () => { on = false; clearInterval(id); }; }, [mk, step]);
+  useEffect(() => { let on = true; setData(null); t0.current = 0; win.current.back = 0; const pull = () => candles(mk, step, 320).then((d) => on && setData(d)); pull().then(() => { if (on && !still()) plot.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }); }); const id = setInterval(() => document.hidden || pull(), 60000); return () => { on = false; clearInterval(id); }; }, [mk, step]);
   const field = useMemo(() => data && model(data.rows.slice(-180), mk.lev, 72), [data, mk]), a20 = useMemo(() => data && sma(data.rows, 20), [data]), a50 = useMemo(() => data && sma(data.rows, 50), [data]);
   const zoom = (k: number) => { const max = data?.rows.length ?? 320; win.current.n = Math.max(24, Math.min(max, Math.round(win.current.n * k))); win.current.back = Math.min(win.current.back, max - win.current.n); };
   useEffect(() => { const el = plot.current!, w = (e: WheelEvent) => { if (mode !== 'candles') return; e.preventDefault(); zoom(e.deltaY > 0 ? 1.08 : .92); }; el.addEventListener('wheel', w, { passive: false }); return () => el.removeEventListener('wheel', w); }, [mode, data]);

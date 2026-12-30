@@ -4,7 +4,12 @@ import { useStore } from './store';
 
 export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const Logo = ({ h = 13 }: { h?: number }) => <svg viewBox="0 0 145 16" height={h} width={h * 145 / 16} role="img" aria-label="Hyperdash"><path d={LOGO} fill="currentColor" fillRule="evenodd" /><path className="block" d="M133 0h12v16h-12z" /></svg>;
-export const Px = ({ m, v }: { m: string; v?: number }) => { const p = useStore((s) => s.px[m]); return <span className="n">{num(v ?? p, market(m)!.dp)}</span>; };
+/** A price tints for a moment when it moves, then settles. The number itself is never held back. */
+export const Px = ({ m, v }: { m: string; v?: number }) => {
+  const p = useStore((s) => s.px[m]), el = useRef<HTMLSpanElement>(null), was = useRef({ m, p, at: 0 });
+  useEffect(() => { const w = was.current, now = performance.now(), d = p - w.p, same = w.m === m; was.current = { m, p, at: w.at }; if (v !== undefined || !same || !d || now - w.at < 900 || document.hidden || still()) return; was.current.at = now; const color = `var(--${d > 0 ? 'up' : 'down'})`; el.current!.animate([{ color }, { color, offset: .3 }, {}], { duration: 800, easing: 'ease-out' }); }, [m, p, v]);
+  return <span className="n" ref={el}>{num(v ?? p, market(m)!.dp)}</span>;
+};
 export const usd = (n: number, dp = 0) => `${n < 0 ? '−' : ''}$${num(Math.abs(n), dp)}`;
 /** Gains are bright and carry a plus. Losses are quiet and carry a minus. Classic colors turn them green and red. */
 export const Delta = ({ n, children }: { n: number; children: ReactNode }) => <span className="n delta" data-up={n >= 0}>{children}</span>;
@@ -30,7 +35,7 @@ export function Glide({ to }: { to: unknown }) {
   useLayoutEffect(() => {
     const me = el.current!, box = me.parentElement!;
     const place = () => {
-      const on = box.querySelector<HTMLElement>(':scope > :is([aria-current], [aria-pressed=true])'); me.hidden = !on || !box.clientWidth; if (me.hidden) { was.current = null; return; }
+      const on = box.querySelector<HTMLElement>(':scope > :is([aria-current], [aria-pressed=true], [aria-selected=true])'); me.hidden = !on || !box.clientWidth; if (me.hidden) { was.current = null; return; }
       const l = on!.offsetLeft, r = box.clientWidth - l - on!.offsetWidth, p = was.current; if (p && p.l === l && p.r === r) return;
       me.dataset.go = !p ? 'set' : l > p.l ? 'right' : 'left'; Object.assign(me.style, { left: `${l}px`, right: `${r}px`, top: `${on!.offsetTop}px`, height: `${on!.offsetHeight}px` }); was.current = { l, r };
     };

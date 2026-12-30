@@ -16,7 +16,7 @@ const useRisk = () => { const pos = useStore((s) => s.pos); useStore((s) => s.px
 function Bar() {
   const view = useStore((s) => s.view), hot = useRisk(), a = useAccount();
   return <header className="bar"><a className="logo" href="#trade" onClick={(e) => { e.preventDefault(); go({ view: 'trade' }); }}><Logo /></a>
-    <nav className="nav" aria-label="Main"><Glide to={view} />{PLACES.map(([v, t]) => <button key={v} aria-current={v === view ? 'page' : undefined} onClick={() => go({ view: v })}>{t}{v === 'portfolio' && hot > 0 && <b className="badge">{hot}<span className="sr"> near liquidation</span></b>}</button>)}</nav>
+    <nav className="nav" aria-label="Main"><Glide to={view} />{PLACES.map(([v, t]) => <button key={v} aria-current={v === view ? 'page' : undefined} onClick={() => go({ view: v })}>{t}{v === 'portfolio' && hot > 0 && <b className="badge" key={hot}>{hot}<span className="sr"> near liquidation</span></b>}</button>)}</nav>
     <button className="seek" onClick={() => set({ seek: true })}><Search size={14} aria-hidden /><span>Find a market</span><kbd>⌘K</kbd></button>
     <dl className="acct"><div><dt>Free</dt><dd>{usd(a.cash)}</dd></div><div><dt>Value</dt><dd>{usd(a.total)}</dd></div></dl><Prefs /><button className="face" aria-label="Profile" aria-current={view === 'profile' ? 'page' : undefined} onClick={() => go({ view: 'profile' })}><Avatar /></button></header>;
 }
@@ -32,7 +32,7 @@ function Drawer() {
   return <dialog ref={box} className="drawer" tabIndex={-1} aria-label="Menu" onClose={() => set({ menu: false })} onClick={(e) => e.target === box.current && box.current!.close()}>
     <header><Logo /><button className="icon-b" aria-label="Close menu" onClick={() => box.current!.close()}><X size={19} /></button></header>
     <div className="d-in"><section className="me" aria-label="Your account"><p><span>Paper account</span><b>{usd(a.total)}</b></p><Delta n={a.open}>{a.open >= 0 ? '+' : ''}{usd(a.open)} open</Delta><i aria-hidden><b style={{ width: `${Math.min(100, use)}%` }} /></i><dl><div><dt>Free cash</dt><dd>{usd(a.cash)}</dd></div><div><dt>Margin in use</dt><dd>{Math.round(use)}%</dd></div></dl></section>
-      <nav aria-label="Screens">{PLACES.map(([v, t, I]) => <div key={v}><button data-in={v === 'portfolio' && v === view || undefined} aria-current={v === view && v !== 'portfolio' ? 'page' : undefined} onClick={() => go({ view: v })}><I size={18} aria-hidden />{t}{v === 'portfolio' && hot > 0 && <b className="badge">{hot}<span className="sr"> near liquidation</span></b>}{v === 'traders' && nf > 0 && <em>{nf}</em>}</button>{v === 'portfolio' && <div className="subs">{sub('positions', 'Positions', np)}{sub('orders', 'Open orders', no)}{sub('history', 'History')}</div>}</div>)}</nav>
+      <nav aria-label="Screens">{PLACES.map(([v, t, I]) => <div key={v}><button data-in={v === 'portfolio' && v === view || undefined} aria-current={v === view && v !== 'portfolio' ? 'page' : undefined} onClick={() => go({ view: v })}><I size={18} aria-hidden />{t}{v === 'portfolio' && hot > 0 && <b className="badge" key={hot}>{hot}<span className="sr"> near liquidation</span></b>}{v === 'traders' && nf > 0 && <em>{nf}</em>}</button>{v === 'portfolio' && <div className="subs">{sub('positions', 'Positions', np)}{sub('orders', 'Open orders', no)}{sub('history', 'History')}</div>}</div>)}</nav>
       <nav className="you" aria-label="You">{YOU.map(([v, t, I]) => <button key={v} aria-current={v === view ? 'page' : undefined} onClick={() => go({ view: v })}><I size={18} aria-hidden />{t}</button>)}</nav>
       <section aria-label="Help"><h2>Help</h2>{HELP.map(([t, h]) => <a key={t} href={h} target="_blank" rel="noreferrer">{t}<ArrowUpRight size={15} aria-hidden /><span className="sr"> (opens hyperdash.com in a new tab)</span></a>)}</section></div></dialog>;
 }
@@ -40,6 +40,12 @@ const PREFS = [['classic', 'Green and red', 'Turn off for black and white'], ['r
 function PrefList({ done }: { done: () => void }) {
   const on = { classic: useStore((s) => s.classic), review: useStore((s) => s.review), keys: useStore((s) => s.keys) };
   return <div className="prefl">{PREFS.map(([k, t, d]) => <label key={k} data-k={k}><span><b>{t}</b><small>{d}</small></span><input className="sw" type="checkbox" role="switch" checked={on[k]} onChange={(e) => prefer({ [k]: e.target.checked })} /></label>)}<button className="btn line" onClick={() => { go({ view: 'settings' }); done(); }}>All settings</button></div>;
+}
+/** Short messages. They leave the way they came. */
+function Note() {
+  const note = useStore((s) => s.note), [last, setLast] = useState(''), text = note || last;
+  useEffect(() => { if (note) { setLast(note); return; } const id = setTimeout(() => setLast(''), 240); return () => clearTimeout(id); }, [note]);
+  return <div className="note" role="status">{text && <span key={text} data-out={!note}>{text}</span>}</div>;
 }
 function Prefs() {
   const [open, setOpen] = useState(false), box = useRef<HTMLDivElement>(null);
@@ -61,8 +67,9 @@ function Seek() {
   </dialog>;
 }
 export function App() {
-  const view = useStore((s) => s.view), classic = useStore((s) => s.classic), note = useStore((s) => s.note), seek = useStore((s) => s.seek), hot = useRisk();
+  const view = useStore((s) => s.view), classic = useStore((s) => s.classic), ready = useStore((s) => s.ready), seek = useStore((s) => s.seek), hot = useRisk();
   useEffect(() => { document.documentElement.dataset.classic = String(classic); }, [classic]);
+  useEffect(() => { document.documentElement.dataset.wait = String(!ready); }, [ready]);
   useEffect(() => { document.title = `${[...PLACES, ...YOU].find(([v]) => v === view)![1]} | Hyperdash redesign concept by Finrez`; }, [view]);
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); set({ seek: !get().seek }); } else if (get().keys && !e.metaKey && !e.ctrlKey && !e.altKey && /^[ls]$/i.test(e.key) && !(e.target as HTMLElement).closest('input,select,textarea,dialog')) { e.preventDefault(); go({ view: 'trade', ticket: true, draft: { long: e.key.toLowerCase() === 'l' } }); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
   const View = { trade: Trade, portfolio: Portfolio, cohorts: Cohorts, traders: Traders, profile: Profile, settings: Settings }[view];
@@ -70,6 +77,6 @@ export function App() {
     <aside className="strip" aria-label="About this page">Redesign concept by <a href="https://finrez.xyz">Finrez</a>, with a paper account. The real terminal is at <a href="https://hyperdash.com">hyperdash.com</a>.</aside>
     <header className="phone-top"><MenuButton /><Logo /><span><button className="icon-b" aria-label="Find a market" onClick={() => set({ seek: true })}><Search size={19} /></button></span></header>
     <Bar /><Alert /><main id="main" tabIndex={-1} key={view} data-view={view}><View /></main><Foot />
-    <nav className="tabbar" aria-label="Quick links"><Glide to={view} />{PLACES.map(([v, t, I]) => <button key={v} aria-current={v === view ? 'page' : undefined} onClick={() => go({ view: v })}><I size={20} aria-hidden /><span>{t}</span>{v === 'portfolio' && hot > 0 && <b className="badge">{hot}</b>}</button>)}<button className="btn solid" onClick={() => go({ view: 'trade', ticket: true })}><Plus size={16} aria-hidden />Order</button></nav>
-    <div className="note" role="status">{note && <span>{note}</span>}</div>{seek && <Seek />}<Drawer /></>;
+    <nav className="tabbar" aria-label="Quick links"><Glide to={view} />{PLACES.map(([v, t, I]) => <button key={v} aria-current={v === view ? 'page' : undefined} onClick={() => go({ view: v })}><I size={20} aria-hidden /><span>{t}</span>{v === 'portfolio' && hot > 0 && <b className="badge" key={hot}>{hot}</b>}</button>)}<button className="btn solid" onClick={() => go({ view: 'trade', ticket: true })}><Plus size={16} aria-hidden />Order</button></nav>
+    <Note />{seek && <Seek />}<Drawer /></>;
 }

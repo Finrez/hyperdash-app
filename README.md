@@ -50,3 +50,4 @@ React, TypeScript and Vite. `src/engine.js` (data, model and drawing) is shared 
 - Swap the estimated field for Hyperdash's own position data.
 - Confirm the maintenance margin rule per market. This uses Hyperliquid's general one, half the initial margin at the highest leverage.
 - Bring over what the concept leaves out: custom layouts, widgets, RFQ, news, wallet alerts, languages and sign-in.
+- **Motion** confirms what you did or shows where something came from. Prices tint when they move, but a number is never held back or counted up. Everything stops for people who ask for reduced motion.

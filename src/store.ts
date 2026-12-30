@@ -10,14 +10,14 @@ export type Ctx = { px: number; prev: number; vol: number; oi: number; fund: num
 type State = {
   view: View; mkt: string; feed: 'connecting' | 'live' | 'sample'; px: Record<string, number>; ctx: Record<string, Ctx>; book: { bids: number[][]; asks: number[][] } | null;
   pos: Pos[]; orders: Order[]; log: { id: number; at: number; text: string }[]; cash: number; copy: Record<string, { cap: number; stop: number }>;
-  tape: Trade[]; pick: { px: number; n: number } | null; keys: boolean; classic: boolean; review: boolean; note: string; ticket: boolean; seek: boolean; menu: boolean; blot: Blot; name: string; warn: number; lev: number; size: number; draft: { long: boolean } | null;
+  tape: Trade[]; pick: { px: number; n: number } | null; keys: boolean; classic: boolean; review: boolean; note: string; ready: boolean; ticket: boolean; seek: boolean; menu: boolean; blot: Blot; name: string; warn: number; lev: number; size: number; draft: { long: boolean } | null;
 };
 const KEY = 'hyperdash-concept-3';
 let saved: Partial<State> = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { /* private window */ }
 
 let state: State = {
   view: 'trade', mkt: 'SP500', feed: 'connecting', px: Object.fromEntries(MARKETS.map((m) => [m.id, m.px])), ctx: {}, book: null,
-  pos: [], orders: [], log: [], cash: 25000, copy: {}, tape: [], pick: null, keys: true, classic: true, review: true, note: '', ticket: false, seek: false, menu: false, blot: 'positions', name: '', warn: 5, lev: 5, size: 5000, draft: null, ...saved,
+  pos: [], orders: [], log: [], cash: 25000, copy: {}, tape: [], pick: null, keys: true, classic: true, review: true, note: '', ready: !!saved.pos, ticket: false, seek: false, menu: false, blot: 'positions', name: '', warn: 5, lev: 5, size: 5000, draft: null, ...saved,
 };
 const subs = new Set<() => void>();
 export const get = () => state;
@@ -104,10 +104,12 @@ export function go(p: { view?: View; mkt?: string; draft?: { long: boolean } | n
   set({ seek: false, menu: false, ...p }); history.replaceState(null, '', p.view || p.mkt ? `#${state.view}${state.view === 'trade' ? `/${state.mkt}` : ''}` : location.hash);
   if (p.view) document.getElementById('main')?.scrollTo(0, 0), scrollTo(0, 0);
 }
+const VIEWS = ['trade', 'portfolio', 'cohorts', 'traders', 'profile', 'settings'];
 export function boot() {
-  const [v, m] = location.hash.slice(1).split('/'); if (['trade', 'portfolio', 'cohorts', 'traders', 'profile', 'settings'].includes(v)) state.view = v as View; if (m && market(m)) state.mkt = m;
+  const [v, m] = location.hash.slice(1).split('/'); if (VIEWS.includes(v)) state.view = v as View; if (m && market(m)) state.mkt = m;
   let ready = !!saved.pos;
-  const first = () => { if (!ready) { ready = true; seed(); } };
+  const first = () => { if (!ready) { ready = true; seed(); set({ ready: true }); } };
+  addEventListener('hashchange', () => { const [to, id] = location.hash.slice(1).split('/'); if (VIEWS.includes(to)) go({ view: to as View, ticket: false, ...(id && market(id) ? { mkt: id } : {}) }); });
   feed = new Feed({ onPx: (up) => { set({ px: { ...state.px, ...up } }); }, onBook: (book) => set({ book }), onTrades: (t) => set({ tape: [...t.slice().reverse(), ...state.tape].slice(0, 40) }), onState: (s) => { set({ feed: s }); if (s === 'live') setTimeout(first, 400); } }).start(); feed.watch(state.mkt);
   const pull = () => contexts().then((ctx: Record<string, Ctx>) => { set({ ctx, px: { ...state.px, ...Object.fromEntries(Object.entries(ctx).map(([k, c]) => [k, c.px])) } }); first(); }).catch(() => setTimeout(first, 1200));
   pull(); setInterval(() => document.hidden || pull(), 30000); setInterval(step, 1000);
